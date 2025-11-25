@@ -20,7 +20,13 @@ app.get("/health", (_req, res) => {
   res.json({ status: "ok", service: "HanDo AI" });
 });
 
+// Legacy path
 app.post("/api/qa", (req, res) => {
+  void handler(req, res);
+});
+
+// Recommended path
+app.post("/api/chat", (req, res) => {
   void handler(req, res);
 });
 

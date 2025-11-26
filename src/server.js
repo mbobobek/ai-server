@@ -7,6 +7,8 @@ dotenv.config();
 
 const app = express();
 const port = process.env.PORT || 3000;
+const GROQ_API_KEY = process.env.GROQ_API_KEY || "";
+const GROQ_MODEL = process.env.GROQ_MODEL || "llama-3.1-70b-versatile";
 
 app.use(cors());
 app.use(express.json());
@@ -15,16 +17,17 @@ app.post("/api/chat", async (req, res) => {
   try {
     const userMessage = req.body.message;
     if (!userMessage) return res.status(400).json({ error: "message required" });
+    if (!GROQ_API_KEY) return res.status(500).json({ error: "GROQ_API_KEY missing" });
 
     const response = await axios.post(
-      "https://api.deepseek.com/chat/completions",
+      "https://api.groq.com/openai/v1/chat/completions",
       {
-        model: "deepseek-chat",
+        model: GROQ_MODEL,
         messages: [{ role: "user", content: userMessage }],
       },
       {
         headers: {
-          Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
+          Authorization: `Bearer ${GROQ_API_KEY}`,
           "Content-Type": "application/json",
         },
       }
@@ -36,12 +39,13 @@ app.post("/api/chat", async (req, res) => {
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error(error.response?.data || error.message);
-    return res.status(500).json({ error: "AI Error" });
+    const status = error.response?.status || 500;
+    return res.status(status).json({ error: "AI Error", detail: error.response?.data || error.message });
   }
 });
 
 app.get("/health", (_req, res) => {
-  res.json({ status: "ok", service: "HanDoAI (DeepSeek proxy)" });
+  res.json({ status: "ok", service: "HanDoAI (Groq proxy)" });
 });
 
 app.listen(port, () => {

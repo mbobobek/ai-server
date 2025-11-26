@@ -1,6 +1,6 @@
-# HanDo AI backend (standalone)
+# HanDo AI backend (Groq)
 
-Minimal Express server for the HanDo AI tutor. It is a placeholder so the web UI can integrate; replace the QA handler with your LLM/provider call.
+Minimal Express server that proxies to Groq chat completions with a focused HanDo AI system prompt (Korean til/madaniyat only).
 
 ## Quick start
 
@@ -9,32 +9,28 @@ npm install
 npm run dev   # or: npm start
 ```
 
-Server listens on `http://localhost:5050` by default.
+Server listens on `http://localhost:3000` by default (or `PORT` if set).
 
-Create `.env` (not committed):
+Create `.env`:
 
 ```
-OPENAI_API_KEY=sk-...
+GROQ_API_KEY=your_key_here
 # optional:
-# OPENAI_MODEL=gpt-4o-mini
+# GROQ_MODEL=llama-3.3-70b-versatile
+# GROQ_MAX_TOKENS=256
+# GROQ_TEMPERATURE=0.25
+# PORT=3000
 ```
 
 ## Endpoint
 
-- `POST /api/qa`
-  - Body: `{ prompt: string, book?: string, gwa?: string, history?: {role, content}[], words?: string[] }`
-  - Response: `{ answer, historyEcho }` (demo text now; plug in model later).
+- `POST /api/chat`
+  - Body: `{ message: string }`
+  - Response: `{ reply: string }`
+
+System prompt is fixed: HanDo AI — only Korean language/culture topics; out-of-scope queries get a polite short refusal; translations are direct and concise.
 
 ## Notes
 
-- Keep this folder in a separate git repo if you want independent deploys.
-- Set `OPENAI_API_KEY` on your server (Railway/Render/etc).
-- Model is set to `gpt-4o-mini` by default; override with `OPENAI_MODEL`.
 - CORS is open for development; restrict origins for production.
-
-## Deploy to Railway (one way)
-
-1) Railway dashboard → New Project → Deploy from GitHub repo (this `han_do_ai` folder as its own repo).
-2) Variables: add `OPENAI_API_KEY`, optionally `OPENAI_MODEL`. Railway auto-sets `PORT`; code already uses it.
-3) Deploy. Get the service domain (e.g., `https://han-do-ai.up.railway.app`).
-4) Frontend (`korean_web/index.html`) set `window.HANDO_AI_URL = "https://han-do-ai.up.railway.app"` (or use env-driven config in your bundler).
+- Keep this folder deployable as its own service (Railway/Render/etc.). Set env vars there.

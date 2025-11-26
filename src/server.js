@@ -9,6 +9,17 @@ const app = express();
 const port = process.env.PORT || 3000;
 const GROQ_API_KEY = process.env.GROQ_API_KEY || "";
 const GROQ_MODEL = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+const GROQ_MAX_TOKENS = Number(process.env.GROQ_MAX_TOKENS) || 256;
+const GROQ_TEMPERATURE = Number(process.env.GROQ_TEMPERATURE) || 0.25;
+
+const HANDO_SYSTEM_PROMPT = `
+Siz HanDo AI — Koreys til va madaniyati bo'yicha yordamchi.
+Javob berish doirasi: til o'rganish, tarjima, tarix, oshxona, pop madaniyat, urf-odat, bayramlar, etiketi va sayohat joylari.
+Qoidalar:
+- Faqat shu mavzularga javob ber; mavzudan tashqarida bo'lsa, muloyim rad et va qisqa bo'l.
+- Tarjima so'ralsa, to'g'ridan tarjima va qisqa (masalan: "olma" -> "사과 (sagwa)").
+- Javoblarni 2-4 gapdan oshirma; aniqlik bo'lmasa, qisqa savol bilan aniqlik so'ra.
+`.trim();
 
 app.use(cors());
 app.use(express.json());
@@ -23,7 +34,13 @@ app.post("/api/chat", async (req, res) => {
       "https://api.groq.com/openai/v1/chat/completions",
       {
         model: GROQ_MODEL,
-        messages: [{ role: "user", content: userMessage }],
+        messages: [
+          { role: "system", content: HANDO_SYSTEM_PROMPT },
+          { role: "user", content: userMessage },
+        ],
+        max_tokens: GROQ_MAX_TOKENS,
+        temperature: GROQ_TEMPERATURE,
+        stop: ["\n\n"],
       },
       {
         headers: {
